@@ -1,0 +1,112 @@
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: var(--bc-bg-soft);
+    font-family: var(--bc-font-body);
+}
+
+.auth-card {
+    background-color: var(--bc-bg);
+    padding: var(--bc-s-6);
+    border-radius: var(--bc-r-4);
+    box-shadow: var(--bc-shadow-3);
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+}
+
+.auth-title {
+    color: var(--bc-ink-900);
+    font-size: var(--bc-text-3xl);
+    font-family: var(--bc-font-display);
+    margin-bottom: var(--bc-s-2);
+}
+
+.auth-subtitle {
+    color: var(--bc-ink-500);
+    font-size: var(--bc-text-base);
+    margin-bottom: var(--bc-s-5);
+}
+
+.auth-error {
+    background-color: var(--bc-coral-tint);
+    color: var(--bc-coral-700);
+    padding: var(--bc-s-3);
+    border-radius: var(--bc-r-2);
+    margin-bottom: var(--bc-s-4);
+    font-size: var(--bc-text-sm);
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bc-s-4);
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.form-group label {
+    font-size: var(--bc-text-sm);
+    color: var(--bc-ink-700);
+    margin-bottom: var(--bc-s-1);
+    font-weight: 500;
+}
+
+.form-group input, .form-group select {
+    padding: var(--bc-s-3);
+    border: 1px solid var(--bc-ink-100);
+    border-radius: var(--bc-r-2);
+    font-size: var(--bc-text-base);
+    font-family: var(--bc-font-body);
+    transition: border-color var(--bc-dur-2) var(--bc-ease-out);
+}
+
+.form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: var(--bc-blue);
+    box-shadow: 0 0 0 3px var(--bc-blue-tint);
+}
+
+.auth-button {
+    background-color: var(--bc-blue);
+    color: white;
+    border: none;
+    padding: var(--bc-s-3);
+    border-radius: var(--bc-r-2);
+    font-size: var(--bc-text-base);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--bc-dur-2) var(--bc-ease-out), transform var(--bc-dur-1) var(--bc-ease-out);
+    margin-top: var(--bc-s-2);
+}
+
+.auth-button:hover {
+    background-color: var(--bc-blue-700);
+    transform: translateY(-1px);
+}
+
+.auth-button:active {
+    transform: translateY(1px);
+}
+
+.auth-footer {
+    margin-top: var(--bc-s-5);
+    font-size: var(--bc-text-sm);
+    color: var(--bc-ink-500);
+}
+
+.auth-footer a {
+    color: var(--bc-blue);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
