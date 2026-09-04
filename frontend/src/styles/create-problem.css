@@ -1,0 +1,412 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   create-problem.css
+   IDE-style layout cho trang "Tạo bài tập mới" (admin)
+   Giao diện giống ProblemSolve: split-panel với live preview bên trái,
+   form soạn đề bên phải-trên, test case editor bên phải-dưới.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── Main Container ────────────────────────────────────────────────────── */
+.cp-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  background: #0F172A;
+}
+
+/* ─── Header (Dark bar, giống ProblemSolve) ──────────────────────────────── */
+.cp-header {
+  height: 48px;
+  min-height: 48px;
+  background-color: #0F172A;
+  border-bottom: 1px solid #1E293B;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+/* Back button */
+.cp-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #1E293B;
+  color: #94A3B8;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.cp-back-btn:hover {
+  color: #FFFFFF;
+  border-color: #475569;
+}
+
+/* Save button (Electric Ember — giống nút "Nộp bài") */
+.cp-save-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 6px;
+  border: none;
+  background: #FF6B00;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(255, 107, 0, 0.3);
+  transition: all 0.15s ease;
+}
+
+.cp-save-btn:hover:not(:disabled) {
+  background: #EA580C;
+  transform: translateY(-1px);
+}
+
+.cp-save-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ─── Excel Dropdown Button ─────────────────────────────────────────────── */
+.cp-excel-dropdown-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.cp-excel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #1E293B;
+  color: #E2E8F0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cp-excel-btn:hover {
+  background: #334155;
+  color: #FFFFFF;
+  border-color: #475569;
+}
+
+.cp-excel-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 230px;
+  background: #1E293B;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+  padding: 6px;
+  z-index: 9999;
+  animation: cpFadeDown 0.15s ease-out;
+}
+
+.cp-excel-dropdown-wrapper:hover .cp-excel-menu,
+.cp-excel-menu.open {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cp-excel-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  color: #CBD5E1;
+  font-size: 12.5px;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.12s ease;
+  box-sizing: border-box;
+}
+
+.cp-excel-menu-item:hover {
+  background: #0F172A;
+  color: #FFFFFF;
+}
+
+.cp-excel-menu-item.highlight {
+  color: #10B981;
+}
+
+.cp-excel-menu-item.highlight:hover {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34D399;
+}
+
+@keyframes cpFadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─── Main area (flexlayout container) ──────────────────────────────────── */
+.cp-main {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative; /* Required for flexlayout-react */
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   FORM PANEL – Dark-themed form inputs (panel soạn đề)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.cp-form-scroll {
+  height: 100%;
+  overflow-y: auto;
+  background: #0F172A;
+  padding: 20px 24px;
+  box-sizing: border-box;
+}
+
+.cp-form-scroll::-webkit-scrollbar { width: 6px; }
+.cp-form-scroll::-webkit-scrollbar-track { background: transparent; }
+.cp-form-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+.cp-form-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+/* Labels */
+.cp-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94A3B8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+/* Text inputs & selects */
+.cp-input,
+.cp-select {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #050B14;
+  color: #F1F5F9;
+  font-size: 13px;
+  outline: none;
+  box-sizing: border-box;
+  font-family: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cp-input:focus,
+.cp-select:focus {
+  border-color: #FF6B00;
+  box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.1);
+}
+
+.cp-input::placeholder {
+  color: #475569;
+}
+
+.cp-select {
+  cursor: pointer;
+  appearance: auto;
+}
+
+/* Textareas (Monospace for code-like content) */
+.cp-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #050B14;
+  color: #F1F5F9;
+  font-size: 13px;
+  font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  outline: none;
+  box-sizing: border-box;
+  resize: vertical;
+  line-height: 1.6;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cp-textarea:focus {
+  border-color: #FF6B00;
+  box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.1);
+}
+
+.cp-textarea::placeholder {
+  color: #475569;
+  font-family: inherit;
+}
+
+/* Upload ảnh button (inline with labels) */
+.cp-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid #334155;
+  background: transparent;
+  color: #94A3B8;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cp-upload-btn:hover {
+  color: #FFFFFF;
+  border-color: #475569;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TEST CASE EDITOR – Dark-themed test case management
+   ═══════════════════════════════════════════════════════════════════════════ */
+.cp-tc-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #0F172A;
+  color: #E2E8F0;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* Toolbar with horizontal test case tabs */
+.cp-tc-toolbar {
+  height: 42px;
+  min-height: 42px;
+  background: #1E293B;
+  border-bottom: 1px solid #334155;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  box-sizing: border-box;
+}
+
+/* Individual test case tab button */
+.cp-tc-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  outline: none;
+  border: 1px solid #334155;
+  background: #0F172A;
+  color: #94A3B8;
+}
+
+.cp-tc-tab:hover {
+  color: #E2E8F0;
+  border-color: #475569;
+}
+
+.cp-tc-tab.active {
+  border-color: #FF6B00;
+  background: rgba(255, 107, 0, 0.15);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+/* Add test case button */
+.cp-tc-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #0F172A;
+  color: #CBD5E1;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cp-tc-add-btn:hover {
+  border-color: #475569;
+  color: #FFFFFF;
+}
+
+/* Test case content area */
+.cp-tc-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+  box-sizing: border-box;
+}
+
+.cp-tc-content::-webkit-scrollbar { width: 6px; }
+.cp-tc-content::-webkit-scrollbar-track { background: transparent; }
+.cp-tc-content::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
+/* Delete test case button */
+.cp-tc-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1px solid #7F1D1D;
+  background: rgba(239, 68, 68, 0.1);
+  color: #F87171;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cp-tc-delete-btn:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: #991B1B;
+}
+
+/* Checkbox (sample test case toggle) */
+.cp-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #CBD5E1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cp-checkbox-label input[type="checkbox"] {
+  accent-color: #FF6B00;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}

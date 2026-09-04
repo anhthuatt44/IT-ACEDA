@@ -107,9 +107,9 @@
 
 .ps-split-h > .gutter:hover::after,
 .ps-split-h > .gutter.gutter-horizontal:active::after {
-  background: #4a90ff;
+  background: #FF6B00;
   height: 64px;
-  box-shadow: 0 0 0 3px rgba(74, 144, 255, 0.18);
+  box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.2);
 }
 
 /* Gutter dọc (chia Editor/Console) */
@@ -138,9 +138,9 @@
 
 .ps-split-v > .gutter:hover::after,
 .ps-split-v > .gutter.gutter-vertical:active::after {
-  background: #4a90ff;
+  background: #FF6B00;
   width: 64px;
-  box-shadow: 0 0 0 3px rgba(74, 144, 255, 0.18);
+  box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.2);
 }
 
 /* Khi đang kéo: ngăn text bị bôi đen */

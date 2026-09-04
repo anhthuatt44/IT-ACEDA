@@ -1,6 +1,21 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Menu, X, Search, LayoutTemplate } from 'lucide-react';
+import {
+  Menu,
+  X,
+  Search,
+  LayoutTemplate,
+  ArrowLeft,
+  Play,
+  Send,
+  FileText,
+  PenTool,
+  Code2,
+  Terminal,
+  CheckCircle2,
+  AlertCircle,
+  ArrowRight,
+} from 'lucide-react';
 import { Layout, Model } from 'flexlayout-react';
 import { api, getUser } from '../utils/auth';
 import ProblemDescription from '../components/ProblemDescription';
@@ -261,9 +276,12 @@ const ProblemSolve = () => {
 
   // ─── iconFactory ──────────────────────────────────────────────────────────────
   const iconFactory = useCallback((node) => {
-    const icons = { description: '📄', note: '✏️', editor: '💻', testcase: '🧪' };
-    const icon = icons[node.getComponent()];
-    return icon ? <span style={{ marginRight: 4, fontSize: 12 }}>{icon}</span> : null;
+    const comp = node.getComponent();
+    if (comp === 'description') return <FileText size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} />;
+    if (comp === 'note') return <PenTool size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} />;
+    if (comp === 'editor') return <Code2 size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} />;
+    if (comp === 'testcase') return <Terminal size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} />;
+    return null;
   }, []);
 
   const difficultyColor = {
@@ -308,34 +326,149 @@ const ProblemSolve = () => {
       `}</style>
 
       {/* ─── Header ─────────────────────────────────────────────────────────── */}
-      <header className="header">
-        <div className="header-title" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <Link to="/problems" title="Quay lại danh sách bài tập" style={{ textDecoration: 'none', color: 'var(--bc-ink-500)', fontSize: '20px', display: 'flex', alignItems: 'center' }}>⬅</Link>
-          #{problem ? problem.id : '...'} · {problem ? problem.title.toUpperCase() : 'Đang tải...'}
+      <header className="header" style={{
+        height: '48px',
+        minHeight: '48px',
+        backgroundColor: '#0F172A',
+        borderBottom: '1px solid #1E293B',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: '0 16px',
+        boxSizing: 'border-box'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Link
+            to="/problems"
+            title="Quay lại danh sách bài tập"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 32,
+              height: 32,
+              borderRadius: 6,
+              border: '1px solid #334155',
+              background: '#1E293B',
+              color: '#94A3B8',
+              textDecoration: 'none',
+              transition: 'all 0.15s ease'
+            }}
+            onMouseEnter={e => { e.currentTarget.style.color = '#FFFFFF'; e.currentTarget.style.borderColor = '#475569'; }}
+            onMouseLeave={e => { e.currentTarget.style.color = '#94A3B8'; e.currentTarget.style.borderColor = '#334155'; }}
+          >
+            <ArrowLeft size={16} />
+          </Link>
+          
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#64748B', fontFamily: "'JetBrains Mono', monospace" }}>
+              #{problem ? problem.id : '...'}
+            </span>
+            <span style={{ color: '#475569', fontSize: 14 }}>•</span>
+            <div style={{ fontSize: 14, fontWeight: 700, color: '#F1F5F9', margin: 0, letterSpacing: '-0.01em' }}>
+              {problem ? problem.title : 'Đang tải...'}
+            </div>
+          </div>
         </div>
-        <div className="header-actions" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <button className="btn-run"    onClick={() => handleRunCode(false)} disabled={isSubmitting}>▶ Chạy thử</button>
-          <button className="btn-submit" onClick={() => handleRunCode(true)}  disabled={isSubmitting}>✓ Nộp bài</button>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <button
+            onClick={() => handleRunCode(false)}
+            disabled={isSubmitting}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '6px 14px',
+              borderRadius: 6,
+              border: '1px solid #334155',
+              background: '#1E293B',
+              color: '#E2E8F0',
+              fontSize: 13,
+              fontWeight: 600,
+              cursor: isSubmitting ? 'not-allowed' : 'pointer',
+              transition: 'all 0.15s ease',
+              opacity: isSubmitting ? 0.7 : 1
+            }}
+            onMouseEnter={e => { if (!isSubmitting) e.currentTarget.style.background = '#334155'; }}
+            onMouseLeave={e => { if (!isSubmitting) e.currentTarget.style.background = '#1E293B'; }}
+          >
+            <Play size={13} fill="currentColor" color="#94A3B8" />
+            <span>Chạy thử</span>
+          </button>
+
+          <button
+            onClick={() => handleRunCode(true)}
+            disabled={isSubmitting}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '6px 16px',
+              borderRadius: 6,
+              border: 'none',
+              background: '#FF6B00',
+              color: '#FFFFFF',
+              fontSize: 13,
+              fontWeight: 700,
+              cursor: isSubmitting ? 'not-allowed' : 'pointer',
+              boxShadow: '0 2px 8px rgba(255, 107, 0, 0.3)',
+              transition: 'all 0.15s ease',
+              opacity: isSubmitting ? 0.7 : 1
+            }}
+            onMouseEnter={e => { if (!isSubmitting) e.currentTarget.style.background = '#EA580C'; }}
+            onMouseLeave={e => { if (!isSubmitting) e.currentTarget.style.background = '#FF6B00'; }}
+          >
+            <Send size={13} />
+            <span>Nộp bài</span>
+          </button>
+
           {!isMobile && (
             <button
               onClick={handleResetLayout}
-              title="Reset layout về mặc định"
-              style={{ marginLeft: '4px', padding: '6px 10px', background: 'none', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', color: '#475569', fontSize: '12px', fontWeight: '600', transition: 'all 0.2s' }}
-              onMouseEnter={e => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = '#1e293b'; }}
-              onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#475569'; }}
+              title="Reset layout cửa sổ về mặc định"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '6px 10px',
+                borderRadius: 6,
+                border: '1px solid #334155',
+                background: 'transparent',
+                color: '#94A3B8',
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.15s ease'
+              }}
+              onMouseEnter={e => { e.currentTarget.style.color = '#FFFFFF'; e.currentTarget.style.borderColor = '#475569'; }}
+              onMouseLeave={e => { e.currentTarget.style.color = '#94A3B8'; e.currentTarget.style.borderColor = '#334155'; }}
             >
               <LayoutTemplate size={14} />
-              Reset layout
+              <span>Khôi phục layout</span>
             </button>
           )}
+
           <button
             onClick={() => setIsSidebarOpen(true)}
-            style={{ marginLeft: '4px', padding: '6px', background: 'none', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', color: '#475569', transition: 'background-color 0.2s' }}
-            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-            onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-            title="Chuyển bài nhanh"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 32,
+              height: 32,
+              borderRadius: 6,
+              border: '1px solid #334155',
+              background: 'transparent',
+              color: '#94A3B8',
+              cursor: 'pointer',
+              transition: 'all 0.15s ease'
+            }}
+            onMouseEnter={e => { e.currentTarget.style.color = '#FFFFFF'; e.currentTarget.style.borderColor = '#475569'; }}
+            onMouseLeave={e => { e.currentTarget.style.color = '#94A3B8'; e.currentTarget.style.borderColor = '#334155'; }}
+            title="Danh sách bài tập (Chuyển bài nhanh)"
           >
-            <Menu size={20} />
+            <Menu size={16} />
           </button>
         </div>
       </header>
@@ -348,18 +481,20 @@ const ProblemSolve = () => {
       {/* ─── Modal kết quả nộp bài ──────────────────────────────────────────── */}
       {modalOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '20px', animation: 'fadeIn 0.2s ease-out' }}>
-          <div style={{ backgroundColor: 'white', borderRadius: '16px', width: '100%', maxWidth: '480px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', overflow: 'hidden', display: 'flex', flexDirection: 'column', animation: 'scaleUp 0.3s cubic-bezier(0.34,1.56,0.64,1)', borderTop: submitStatus === 'success' ? '6px solid #10b981' : '6px solid #ef4444' }}>
-            <div style={{ padding: '24px 24px 12px', textAlign: 'center' }}>
-              <div style={{ fontSize: '48px', marginBottom: '8px' }}>{submitStatus === 'success' ? '🎉' : '🥲'}</div>
-              <h3 style={{ margin: 0, fontSize: '1.3rem', fontWeight: '800', color: submitStatus === 'success' ? '#065f46' : '#991b1b' }}>
-                {submitStatus === 'success' ? 'TỐT LẮM! BÀI LÀM CHÍNH XÁC!' : 'CHƯA CHÍNH XÁC RỒI!'}
+          <div style={{ backgroundColor: 'white', borderRadius: '14px', width: '100%', maxWidth: '480px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', overflow: 'hidden', display: 'flex', flexDirection: 'column', animation: 'scaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1)', borderTop: submitStatus === 'success' ? '5px solid #10b981' : '5px solid #ef4444' }}>
+            <div style={{ padding: '28px 24px 12px', textAlign: 'center' }}>
+              <div style={{ display: 'inline-flex', justifyContent: 'center', alignItems: 'center', width: 64, height: 64, borderRadius: '50%', background: submitStatus === 'success' ? '#F0FDF4' : '#FEF2F2', marginBottom: 12 }}>
+                {submitStatus === 'success' ? <CheckCircle2 size={36} color="#16A34A" /> : <AlertCircle size={36} color="#DC2626" />}
+              </div>
+              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: submitStatus === 'success' ? '#065f46' : '#991b1b' }}>
+                {submitStatus === 'success' ? 'Chính xác! Bài làm đạt 100 điểm' : 'Chưa chính xác'}
               </h3>
             </div>
             <div style={{ padding: '0 24px 20px', textAlign: 'center', color: '#475569', fontSize: '14px', lineHeight: '1.6' }}>
               {submitStatus === 'success' ? (
-                <div>Chúc mừng bạn đã giải thành công bài tập <strong>{problem?.title}</strong>!<br />Tất cả các ca kiểm thử đều đã vượt qua (AC).</div>
+                <div>Chúc mừng bạn đã giải thành công bài tập <strong>{problem?.title}</strong>!<br />Tất cả các ca kiểm thử đều đã vượt qua (Accepted).</div>
               ) : (
-                <div>Bài làm của bạn chưa vượt qua hết các ca kiểm thử.<br />Trạng thái: <strong style={{ color: '#ef4444' }}>{overallStatus}</strong>.<br />Đừng nản chí! Hãy xem lại kết quả chạy thử ở góc dưới nhé.</div>
+                <div>Bài làm của bạn chưa vượt qua hết các ca kiểm thử.<br />Trạng thái: <strong style={{ color: '#ef4444' }}>{overallStatus}</strong>.<br />Xem lại chi tiết tại bảng kiểm thử phía dưới để gỡ lỗi.</div>
               )}
             </div>
             <div style={{ padding: '16px 24px 24px', backgroundColor: '#f8fafc', borderTop: '1px solid #f1f5f9', display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -368,18 +503,21 @@ const ProblemSolve = () => {
                   {(() => {
                     const nextProb = problem && problems.length > 0 ? problems.find(p => p.id > problem.id) : null;
                     return nextProb ? (
-                      <button onClick={() => { setModalOpen(false); navigate(`/problem/${nextProb.id}`); }} style={{ width: '100%', padding: '12px', backgroundColor: '#10b981', color: 'white', border: 'none', borderRadius: '8px', fontSize: '15px', fontWeight: 'bold', cursor: 'pointer' }}>Làm bài tiếp theo ➡️</button>
+                      <button onClick={() => { setModalOpen(false); navigate(`/problem/${nextProb.id}`); }} style={{ width: '100%', padding: '10px', backgroundColor: '#10b981', color: 'white', border: 'none', borderRadius: '6px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                        <span>Làm bài tiếp theo</span>
+                        <ArrowRight size={15} />
+                      </button>
                     ) : (
-                      <div style={{ textAlign: 'center', fontSize: '13px', color: '#64748b', fontWeight: '600' }}>🏆 Bạn đã hoàn thành bài tập cuối cùng!</div>
+                      <div style={{ textAlign: 'center', fontSize: '13px', color: '#64748b', fontWeight: '600' }}>Bạn đã hoàn thành bài tập cuối cùng trong danh sách!</div>
                     );
                   })()}
-                  <button onClick={() => { setModalOpen(false); navigate('/rank'); }} style={{ width: '100%', padding: '10px', backgroundColor: '#3b82f6', color: 'white', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 'bold', cursor: 'pointer' }}>Xem bảng xếp hạng 🏆</button>
-                  <button onClick={() => setModalOpen(false)} style={{ width: '100%', padding: '10px', backgroundColor: 'white', color: '#475569', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '14px', fontWeight: 'bold', cursor: 'pointer' }}>Xem lại code / Đóng ✕</button>
+                  <button onClick={() => { setModalOpen(false); navigate('/rank'); }} style={{ width: '100%', padding: '10px', backgroundColor: '#3b82f6', color: 'white', border: 'none', borderRadius: '6px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Xem bảng xếp hạng</button>
+                  <button onClick={() => setModalOpen(false)} style={{ width: '100%', padding: '10px', backgroundColor: 'white', color: '#475569', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Xem lại code / Đóng</button>
                 </>
               ) : (
                 <>
-                  <button onClick={() => setModalOpen(false)} style={{ width: '100%', padding: '12px', backgroundColor: '#ef4444', color: 'white', border: 'none', borderRadius: '8px', fontSize: '15px', fontWeight: 'bold', cursor: 'pointer' }}>Thử lại / Sửa code ✍️</button>
-                  <button onClick={() => { setModalOpen(false); navigate('/tutorials'); }} style={{ width: '100%', padding: '10px', backgroundColor: 'white', color: '#475569', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '14px', fontWeight: 'bold', cursor: 'pointer' }}>Xem hướng dẫn sử dụng 📖</button>
+                  <button onClick={() => setModalOpen(false)} style={{ width: '100%', padding: '10px', backgroundColor: '#ef4444', color: 'white', border: 'none', borderRadius: '6px', fontSize: '14px', fontWeight: '700', cursor: 'pointer' }}>Thử lại / Chỉnh sửa mã</button>
+                  <button onClick={() => { setModalOpen(false); navigate('/tutorials'); }} style={{ width: '100%', padding: '10px', backgroundColor: 'white', color: '#475569', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Xem tài liệu hướng dẫn</button>
                 </>
               )}
             </div>

@@ -3,7 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../utils/auth';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { Loader2, SearchX, Search, ArrowRight } from 'lucide-react';
 import '../styles/home.css';
+
+const PRIMARY_ORANGE = '#FF6B00';
 
 const MOCK_TAGS = ['TẤT CẢ', 'Toán học', 'Tham lam', 'Đồ thị', 'Quy hoạch động', 'Cây phân đoạn', 'Sắp xếp', 'Tìm kiếm', 'Cấu trúc dữ liệu', 'Chuỗi'];
 
@@ -16,16 +19,36 @@ const getMockProblemData = (id) => {
     
     const tags = tagsList[id % tagsList.length];
     
-    // Generate some fake stats
+    // Generate some mock stats
     const total = 10 + (id * 7) % 150;
     const solved = Math.floor(total * ((id % 10 + 1) / 11));
     const percent = total > 0 ? Math.round((solved / total) * 100) : 0;
     
-    let colorClass = 'var(--bc-teal)';
-    if (percent < 30) colorClass = 'var(--bc-coral)';
-    else if (percent < 60) colorClass = 'var(--bc-orange)';
+    let colorClass = '#22C55E';
+    if (percent < 30) colorClass = '#EF4444';
+    else if (percent < 60) colorClass = '#F59E0B';
 
     return { tags, stats: { total, solved, percent, colorClass } };
+};
+
+const getDifficultyBadge = (difficulty) => {
+    const diff = difficulty || 'Trung Bình';
+    switch (diff) {
+        case 'Easy':
+        case 'Rất Dễ':
+        case 'Dễ':
+            return { label: diff, color: '#22C55E', bg: '#F0FDF4' };
+        case 'Medium':
+        case 'Trung Bình':
+            return { label: diff, color: '#F59E0B', bg: '#FFFBEB' };
+        case 'Khó':
+            return { label: diff, color: '#FF6B00', bg: '#FFF4EB' };
+        case 'Hard':
+        case 'Rất Khó':
+            return { label: diff, color: '#EF4444', bg: '#FEF2F2' };
+        default:
+            return { label: diff, color: '#6B7280', bg: '#F3F4F6' };
+    }
 };
 
 const Problems = () => {
@@ -50,195 +73,268 @@ const Problems = () => {
     }, []);
 
     const filteredProblems = problems.filter(p => {
-        const matchSearch = p.title.toLowerCase().includes(searchTerm.toLowerCase());
+        const titleMatch = (p.title || '').toLowerCase().includes(searchTerm.toLowerCase());
+        const idMatch = (p.id ? `p${p.id}` : '').toLowerCase().includes(searchTerm.toLowerCase());
+        const matchSearch = titleMatch || idMatch;
         const mockData = getMockProblemData(p.id);
         const matchTag = activeTag === 'TẤT CẢ' || mockData.tags.includes(activeTag);
         return matchSearch && matchTag;
     });
 
     return (
-        <div className="home-container" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#f4f7f6' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#F8FAFC', fontFamily: "'Inter', system-ui, sans-serif" }}>
             <Navbar />
             
-            <main style={{ flex: 1, display: 'flex', padding: '30px', maxWidth: '1400px', margin: '0 auto', width: '100%', gap: '30px', alignItems: 'flex-start' }}>
-                
-                {/* Left Sidebar */}
-                <aside style={{ width: '280px', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '24px' }}>
-                    
-                    {/* Navigation Block */}
-                    <div style={{ backgroundColor: 'white', borderRadius: '16px', padding: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}>
-                        <div style={{ padding: '14px 20px', backgroundColor: 'var(--bc-orange)', color: 'white', borderRadius: '10px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', marginBottom: '8px', boxShadow: '0 4px 10px rgba(239, 108, 0, 0.2)' }}>
-                            <span style={{ fontSize: '18px' }}>📚</span> Kho bài tập
+            <main style={{ flex: 1, width: '100%', maxWidth: 1100, margin: '0 auto', padding: '36px 20px 60px', boxSizing: 'border-box' }}>
+                {/* Header */}
+                <div style={{ marginBottom: 28 }}>
+                    <h1 style={{ fontSize: 26, fontWeight: 800, color: '#111827', margin: '0 0 8px', letterSpacing: '-0.02em' }}>
+                        Kho bài tập thuật toán
+                    </h1>
+                    <p style={{ fontSize: 14, color: '#475569', margin: 0, lineHeight: 1.5 }}>
+                        Luyện tập tư duy lập trình và giải thuật với hệ thống chấm mã tự động tức thì.
+                    </p>
+                </div>
+
+                {/* Filter Bar */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 24 }}>
+                    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+                        {/* Search Input */}
+                        <div style={{ position: 'relative', flex: '1 1 280px' }}>
+                            <Search 
+                                size={16} 
+                                color="#9CA3AF" 
+                                style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} 
+                                aria-hidden="true"
+                            />
+                            <input 
+                                type="text"
+                                aria-label="Tìm kiếm theo tên bài hoặc mã bài"
+                                placeholder="Tìm kiếm theo tên bài hoặc mã bài..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                style={{
+                                    width: '100%',
+                                    padding: '10px 14px 10px 38px',
+                                    borderRadius: 8,
+                                    border: '1.5px solid #E2E8F0',
+                                    backgroundColor: '#FFFFFF',
+                                    fontSize: 13,
+                                    outline: 'none',
+                                    boxSizing: 'border-box',
+                                    color: '#111827',
+                                    transition: 'border-color 0.2s, box-shadow 0.2s',
+                                    fontFamily: 'inherit'
+                                }}
+                                onFocus={(e) => {
+                                    e.target.style.borderColor = PRIMARY_ORANGE;
+                                    e.target.style.boxShadow = '0 0 0 3px rgba(255,107,0,0.12)';
+                                }}
+                                onBlur={(e) => {
+                                    e.target.style.borderColor = '#E2E8F0';
+                                    e.target.style.boxShadow = 'none';
+                                }}
+                            />
                         </div>
-                        <Link to="/submissions" style={{ padding: '14px 20px', color: '#64748b', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '12px', borderRadius: '10px', cursor: 'pointer', transition: 'all 0.2s', fontWeight: 600 }} onMouseEnter={e => {e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = '#334155'}} onMouseLeave={e => {e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#64748b'}}>
-                            <span style={{ fontSize: '18px' }}>📋</span> Bảng nộp
-                        </Link>
-                        <Link to="/rank" style={{ padding: '14px 20px', color: '#64748b', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '12px', borderRadius: '10px', cursor: 'pointer', transition: 'all 0.2s', fontWeight: 600 }} onMouseEnter={e => {e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = '#334155'}} onMouseLeave={e => {e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#64748b'}}>
-                            <span style={{ fontSize: '18px' }}>🏆</span> Bảng xếp hạng
-                        </Link>
-                        
-                        <div style={{ height: '1px', backgroundColor: '#e2e8f0', margin: '16px 0' }}></div>
-                        
-                        <button style={{ backgroundColor: 'var(--bc-blue-tint)', color: 'var(--bc-blue)', border: 'none', width: '100%', padding: '14px', borderRadius: '10px', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', transition: 'all 0.2s' }}>
-                            <span>➕</span> Đóng góp bài tập
-                        </button>
                     </div>
 
-                    {/* Filter / Tags Block */}
-                    <div style={{ backgroundColor: 'white', borderRadius: '16px', padding: '24px 20px', boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}>
-                        <h3 style={{ fontSize: '14px', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <span>🏷️</span> BỘ LỌC TÌM KIẾM
-                        </h3>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-                            {MOCK_TAGS.map(tag => (
-                                <div 
+                    {/* Tag Filter Pills */}
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                        {MOCK_TAGS.map(tag => {
+                            const isActive = activeTag === tag;
+                            return (
+                                <button
                                     key={tag}
+                                    type="button"
                                     onClick={() => setActiveTag(tag)}
                                     style={{
-                                        padding: '8px 14px', fontSize: '13px', fontWeight: tag === activeTag ? 'bold' : '600',
-                                        backgroundColor: tag === activeTag ? 'var(--bc-blue)' : '#f1f5f9',
-                                        color: tag === activeTag ? 'white' : '#64748b',
-                                        borderRadius: '8px', cursor: 'pointer', transition: 'all 0.2s',
-                                        boxShadow: tag === activeTag ? '0 4px 8px rgba(59, 130, 246, 0.3)' : 'none'
+                                        padding: '6px 14px',
+                                        borderRadius: 99,
+                                        border: isActive ? '1.5px solid #FF6B00' : '1.5px solid #E2E8F0',
+                                        backgroundColor: isActive ? '#FFF4EB' : '#FFFFFF',
+                                        color: isActive ? '#EA580C' : '#475569',
+                                        fontSize: 13,
+                                        fontWeight: isActive ? 700 : 500,
+                                        cursor: 'pointer',
+                                        transition: 'all 0.15s ease',
+                                        outline: 'none',
+                                        whiteSpace: 'nowrap'
+                                    }}
+                                    onMouseEnter={(e) => {
+                                        if (!isActive) e.currentTarget.style.backgroundColor = '#F8FAFC';
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        if (!isActive) e.currentTarget.style.backgroundColor = '#FFFFFF';
                                     }}
                                 >
                                     {tag}
-                                </div>
-                            ))}
-                        </div>
+                                </button>
+                            );
+                        })}
                     </div>
-                </aside>
+                </div>
 
-                {/* Main Content Area */}
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '24px', minWidth: 0 }}>
-                    
-                    {/* Top Search Bar */}
-                    <div style={{ display: 'flex', gap: '16px' }}>
-                        <div style={{ flex: 1, position: 'relative' }}>
-                            <span style={{ position: 'absolute', left: '20px', top: '16px', color: '#94a3b8', fontSize: '18px' }}>🔍</span>
-                            <input 
-                                type="text" 
-                                placeholder="Tìm theo mã bài (ví dụ: 1001) hoặc tên bài tập..." 
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                style={{ width: '100%', padding: '16px 20px 16px 52px', borderRadius: '16px', border: '1px solid #e2e8f0', backgroundColor: 'white', outline: 'none', fontSize: '15px', color: '#334155', boxShadow: '0 4px 12px rgba(0,0,0,0.02)', transition: 'border-color 0.2s' }}
-                                onFocus={(e) => e.target.style.borderColor = 'var(--bc-orange)'}
-                                onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
-                            />
-                        </div>
-                        <button style={{ backgroundColor: 'var(--bc-orange)', color: 'white', border: 'none', padding: '0 28px', borderRadius: '16px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', boxShadow: '0 4px 12px rgba(239, 108, 0, 0.2)' }}>
-                            <span>⚙️</span> Lọc kết quả
-                        </button>
-                    </div>
+                {/* Problem Table Card */}
+                <div style={{ backgroundColor: '#FFFFFF', borderRadius: 12, border: '1.5px solid #E2E8F0', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
+                    <div style={{ overflowX: 'auto' }}>
+                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                            <thead>
+                                <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1.5px solid #E2E8F0' }}>
+                                    <th style={{ padding: '14px 18px', fontSize: 11, fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>Bài tập</th>
+                                    <th style={{ padding: '14px 18px', fontSize: 11, fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>Độ khó</th>
+                                    <th style={{ padding: '14px 18px', fontSize: 11, fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>Tags</th>
+                                    <th style={{ padding: '14px 18px', fontSize: 11, fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>Tỉ lệ AC</th>
+                                    <th style={{ padding: '14px 18px', fontSize: 11, fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap', textAlign: 'right' }}>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {loading ? (
+                                    <tr>
+                                        <td colSpan={5} style={{ textAlign: 'center', padding: '60px 20px', color: '#64748B', fontSize: 14 }}>
+                                            <Loader2 size={24} color="#FF6B00" style={{ margin: '0 auto 8px', animation: 'spin 1s linear infinite' }} />
+                                            Đang tải danh sách bài tập...
+                                        </td>
+                                    </tr>
+                                ) : filteredProblems.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={5} style={{ textAlign: 'center', padding: '60px 20px', color: '#64748B', fontSize: 14 }}>
+                                            <SearchX size={24} color="#94A3B8" style={{ margin: '0 auto 8px' }} />
+                                            Không tìm thấy bài tập nào phù hợp.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    filteredProblems.map(problem => {
+                                        const mock = getMockProblemData(problem.id);
+                                        const diffBadge = getDifficultyBadge(problem.difficulty);
+                                        const displayId = `P${problem.id.toString().padStart(4, '0')}`;
+                                        const descText = problem.description || problem.desc || 'Thực hành giải bài tập lập trình cơ bản và nâng cao...';
+                                        const truncatedDesc = descText.length > 70 ? `${descText.slice(0, 70)}...` : descText;
 
-                    {/* Problem List (Redesigned as List Cards) */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                        {loading ? (
-                            <div style={{ textAlign: 'center', padding: '60px', color: '#94a3b8', fontSize: '1.2rem', backgroundColor: 'white', borderRadius: '16px' }}>Đang tải dữ liệu...</div>
-                        ) : filteredProblems.length === 0 ? (
-                            <div style={{ textAlign: 'center', padding: '60px', color: '#94a3b8', fontSize: '1.2rem', backgroundColor: 'white', borderRadius: '16px' }}>Không tìm thấy bài tập nào phù hợp.</div>
-                        ) : (
-                            filteredProblems.map(problem => {
-                                const mock = getMockProblemData(problem.id);
-                                const displayId = `P${problem.id.toString().padStart(4, '0')}`;
-                                
-                                const author = problem.creator ? {
-                                    name: problem.creator.username,
-                                    role: problem.creator.role === 'admin' ? 'ADMIN' : 'HỌC VIÊN',
-                                    avatar: problem.creator.avatar_url 
-                                        ? <img src={problem.creator.avatar_url} alt="Avatar" style={{width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover'}} /> 
-                                        : '👤'
-                                } : {
-                                    name: 'Hệ thống ITACEDA',
-                                    role: 'ADMIN',
-                                    avatar: '💻'
-                                };
+                                        return (
+                                            <tr 
+                                                key={problem.id}
+                                                style={{ borderBottom: '1px solid #F3F4F6', transition: 'background 0.15s ease' }}
+                                                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#F8FAFC'}
+                                                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                                            >
+                                                {/* Problem title & info */}
+                                                <td style={{ padding: '14px 18px' }}>
+                                                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                                                        <span style={{ fontSize: 12, fontWeight: 700, color: '#64748B', fontFamily: "'JetBrains Mono', monospace" }}>
+                                                            {displayId}
+                                                        </span>
+                                                        <Link 
+                                                            to={`/problem/${problem.id}`}
+                                                            style={{ fontSize: 14, fontWeight: 700, color: '#111827', textDecoration: 'none', transition: 'color 0.15s' }}
+                                                            onMouseEnter={(e) => e.currentTarget.style.color = PRIMARY_ORANGE}
+                                                            onMouseLeave={(e) => e.currentTarget.style.color = '#111827'}
+                                                        >
+                                                            {problem.title}
+                                                        </Link>
+                                                    </div>
+                                                    <div style={{ fontSize: 12, color: '#475569', marginTop: 3 }}>
+                                                        {truncatedDesc}
+                                                    </div>
+                                                </td>
 
-                                return (
-                                    <Link 
-                                        key={problem.id}
-                                        to={`/problem/${problem.id}`}
-                                        style={{ 
-                                            backgroundColor: 'white', borderRadius: '16px', padding: '24px', 
-                                            boxShadow: '0 2px 8px rgba(0,0,0,0.03)', border: '1px solid #f1f5f9',
-                                            cursor: 'pointer', transition: 'all 0.2s', display: 'flex', alignItems: 'center', gap: '20px',
-                                            textDecoration: 'none', color: 'inherit'
-                                        }}
-                                        onMouseEnter={(e) => {
-                                            e.currentTarget.style.transform = 'translateY(-2px)';
-                                            e.currentTarget.style.boxShadow = '0 8px 20px rgba(0,0,0,0.06)';
-                                            e.currentTarget.style.borderColor = 'var(--bc-blue-tint)';
-                                        }}
-                                        onMouseLeave={(e) => {
-                                            e.currentTarget.style.transform = 'translateY(0)';
-                                            e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.03)';
-                                            e.currentTarget.style.borderColor = '#f1f5f9';
-                                        }}
-                                    >
-                                        {/* ID Badge */}
-                                        <div style={{ backgroundColor: '#f1f5f9', color: '#64748b', padding: '10px 16px', borderRadius: '12px', fontSize: '15px', fontWeight: 'bold', minWidth: '80px', textAlign: 'center' }}>
-                                            {displayId}
-                                        </div>
-
-                                        {/* Main Info */}
-                                        <div style={{ flex: 1 }}>
-                                            <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#1e293b', marginBottom: '8px' }}>
-                                                {problem.title}
-                                            </h3>
-                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                                                <span style={{ 
-                                                    backgroundColor: 
-                                                        problem.difficulty === 'Rất Dễ' ? '#dcfce7' :
-                                                        problem.difficulty === 'Dễ' ? '#bbf7d0' :
-                                                        problem.difficulty === 'Trung Bình' ? '#fef08a' :
-                                                        problem.difficulty === 'Khó' ? '#fed7aa' :
-                                                        problem.difficulty === 'Rất Khó' ? '#fecaca' : '#f1f5f9',
-                                                    color: 
-                                                        problem.difficulty === 'Rất Dễ' ? '#166534' :
-                                                        problem.difficulty === 'Dễ' ? '#15803d' :
-                                                        problem.difficulty === 'Trung Bình' ? '#854d0e' :
-                                                        problem.difficulty === 'Khó' ? '#c2410c' :
-                                                        problem.difficulty === 'Rất Khó' ? '#b91c1c' : '#475569',
-                                                    padding: '4px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold',
-                                                    border: '1px solid currentColor'
-                                                }}>
-                                                    {problem.difficulty || 'Trung Bình'}
-                                                </span>
-                                                {mock.tags.map(tag => (
-                                                    <span key={tag} style={{ backgroundColor: 'var(--bc-blue-tint)', color: 'var(--bc-blue-700)', padding: '4px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold' }}>
-                                                        {tag}
+                                                {/* Difficulty badge */}
+                                                <td style={{ padding: '14px 18px', whiteSpace: 'nowrap' }}>
+                                                    <span style={{
+                                                        fontSize: 12,
+                                                        fontWeight: 700,
+                                                        color: diffBadge.color,
+                                                        backgroundColor: diffBadge.bg,
+                                                        padding: '3px 10px',
+                                                        borderRadius: 6,
+                                                        display: 'inline-block',
+                                                        border: `1px solid ${diffBadge.color}30`
+                                                    }}>
+                                                        {diffBadge.label}
                                                     </span>
-                                                ))}
-                                            </div>
-                                        </div>
+                                                </td>
 
-                                        {/* Author */}
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '200px' }}>
-                                            <div style={{ fontSize: '24px', backgroundColor: '#f1f5f9', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                                                {author.avatar}
-                                            </div>
-                                            <div>
-                                                <div style={{ fontWeight: 'bold', fontSize: '13px', color: '#334155' }}>{author.name}</div>
-                                                <div style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 'bold', textTransform: 'uppercase' }}>{author.role}</div>
-                                            </div>
-                                        </div>
+                                                {/* Tags */}
+                                                <td style={{ padding: '14px 18px' }}>
+                                                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                                                        {mock.tags.map(t => (
+                                                            <span 
+                                                                key={t}
+                                                                style={{
+                                                                    fontSize: 11,
+                                                                    fontWeight: 600,
+                                                                    color: '#475569',
+                                                                    backgroundColor: '#F1F5F9',
+                                                                    padding: '2px 8px',
+                                                                    borderRadius: 4,
+                                                                    whiteSpace: 'nowrap'
+                                                                }}
+                                                            >
+                                                                {t}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                </td>
 
-                                        {/* Stats */}
-                                        <div style={{ width: '120px', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-                                            <div style={{ fontWeight: 'bold', fontSize: '13px', color: mock.stats.colorClass, marginBottom: '6px' }}>
-                                                {mock.stats.solved} / {mock.stats.total}
-                                            </div>
-                                            <div style={{ width: '100%', height: '6px', backgroundColor: '#e2e8f0', borderRadius: '3px', overflow: 'hidden' }}>
-                                                <div style={{ width: `${mock.stats.percent}%`, height: '100%', backgroundColor: mock.stats.colorClass, borderRadius: '3px' }}></div>
-                                            </div>
-                                        </div>
-                                    </Link>
-                                );
-                            })
-                        )}
+                                                {/* Stats */}
+                                                <td style={{ padding: '14px 18px', whiteSpace: 'nowrap' }}>
+                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, width: 110 }}>
+                                                        <div style={{ fontSize: 12, fontWeight: 700, color: mock.stats.colorClass }}>
+                                                            {mock.stats.solved} / {mock.stats.total} <span style={{ fontSize: 11, color: '#64748B', fontWeight: 500 }}>({mock.stats.percent}%)</span>
+                                                        </div>
+                                                        <div 
+                                                            role="progressbar"
+                                                            aria-valuenow={mock.stats.percent}
+                                                            aria-valuemin={0}
+                                                            aria-valuemax={100}
+                                                            style={{ width: '100%', height: 5, backgroundColor: '#E2E8F0', borderRadius: 99, overflow: 'hidden' }}
+                                                        >
+                                                            <div style={{ width: `${mock.stats.percent}%`, height: '100%', backgroundColor: mock.stats.colorClass, borderRadius: 99 }} />
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                {/* Action Button */}
+                                                <td style={{ padding: '14px 18px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                                                    <button
+                                                        type="button"
+                                                        aria-label={`Làm bài: ${problem.title}`}
+                                                        onClick={() => navigate(`/problem/${problem.id}`)}
+                                                        style={{
+                                                            display: 'inline-flex',
+                                                            alignItems: 'center',
+                                                            gap: 5,
+                                                            padding: '6px 14px',
+                                                            borderRadius: 6,
+                                                            border: 'none',
+                                                            backgroundColor: PRIMARY_ORANGE,
+                                                            color: '#FFFFFF',
+                                                            fontSize: 12,
+                                                            fontWeight: 700,
+                                                            cursor: 'pointer',
+                                                            transition: 'background 0.15s ease',
+                                                            outline: 'none'
+                                                        }}
+                                                        onMouseEnter={(e) => {
+                                                            e.currentTarget.style.backgroundColor = '#EA580C';
+                                                        }}
+                                                        onMouseLeave={(e) => {
+                                                            e.currentTarget.style.backgroundColor = PRIMARY_ORANGE;
+                                                        }}
+                                                    >
+                                                        Làm bài
+                                                        <ArrowRight size={12} />
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })
+                                )}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </main>
+            
             <Footer />
         </div>
     );
